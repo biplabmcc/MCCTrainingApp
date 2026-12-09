@@ -1,0 +1,13 @@
+TrainingResources/
+node_modules/
+bin/
+obj/
+dist/
+publish/
+*.log
+*.user
+.env*
+!.env.example
+*service-account*.json
+.claude/settings.local.json
+.claude/hooks/logs/
