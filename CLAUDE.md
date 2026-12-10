@@ -32,11 +32,18 @@ sqlcmd -S localhost -E -I -b -i database\MCCTrainingDB.sql
 
 There is no test project, test runner or linter in the repository. Verify changes with `dotnet build`, `npm run build`, and by exercising the running app. For throwaway data, use a temporary LocalDB instance and not the local `MCCTrainingDB`.
 
-A running API locks its build output, so stop it before `dotnet build`.
+A running API locks its build output, so stop it before `dotnet build`, or build to another folder with `-o $env:TEMP\mcc-verify-api`.
 
 Local secrets (`ConnectionStrings:Default`, `Jwt:Key`, `Seed:*`) are in .NET user secrets. `appsettings.json` must stay free of passwords and keys.
 
 Without Google credentials, set `Video:LocalFolder` (Development only): a session with file ID `abc` plays `<folder>\abc.mp4`.
+
+## Git and GitHub
+
+- The GitHub repo (`biplabmcc/MCCTrainingApp`) is public. Check what a commit contains before pushing it.
+- It uses SHA-256 object hashes. A SHA-1 local repo cannot fetch from or push to it, so check with `git rev-parse --show-object-format`. If it says `sha1`, do GitHub work in a fresh clone.
+- In a SHA-256 clone the API needs `<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>` in `MCCTraining.Api.csproj`, or SourceLink fails the build.
+- Never commit `TrainingResources/` (large videos and PDFs), `dist/` or `publish/`.
 
 ## Working rules
 
