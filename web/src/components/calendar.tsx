@@ -60,7 +60,7 @@ export function Calendar() {
       </table>
       <div className="mt-3 border-t border-slate-200 pt-3">
         <h3 className="text-sm font-bold">Upcoming events</h3>
-        {!data ? <Loading error={error} /> : !events.length ? <p className="mt-1 text-sm text-slate-600">No upcoming events this month.</p> : (
+        {!data ? <Loading error={error} /> : !events.length ? <p className="mt-1 text-sm text-slate-600">{offset < 0 ? 'Past events are not shown.' : 'No upcoming events this month.'}</p> : (
           <ul tabIndex={0} aria-label="Upcoming events" className="mt-1 max-h-40 divide-y divide-slate-200 overflow-y-auto">
             {events.map(e => (
               <li key={e.eventId} className="py-2 text-sm break-words">

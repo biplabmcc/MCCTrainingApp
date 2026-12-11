@@ -14,10 +14,17 @@ public class EventsController(AppDbContext db, AuditService audit, IConfiguratio
     public Task<List<EventItem>> Upcoming()
     {
         var count = Math.Clamp(config.GetValue("Calendar:MaxEvents", 100), 0, 500);
-        var today = DateOnly.FromDateTime(DateTime.Now);
+        var today = Today();
         return db.TrainingEvents.Where(e => e.IsActive && e.EventDate >= today)
             .OrderBy(e => e.EventDate).ThenBy(e => e.StartTime).ThenBy(e => e.EventId).Take(count)
             .Select(e => new EventItem(e.EventId, e.Title, e.EventDate, e.StartTime, e.Details)).ToListAsync();
+    }
+
+    /// <summary>The date in Calendar:TimeZone, or on the server clock when that is empty or not recognised.</summary>
+    private DateOnly Today()
+    {
+        var zone = TimeZoneInfo.TryFindSystemTimeZoneById(config["Calendar:TimeZone"] ?? "", out var found) ? found : TimeZoneInfo.Local;
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, zone));
     }
 
     [HttpGet("admin/events"), Authorize(Roles = RoleNames.Admin)]

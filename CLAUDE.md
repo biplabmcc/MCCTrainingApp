@@ -95,7 +95,7 @@ The home page lists fixed topics from `web/src/lib/topics.ts`, each with PDF and
 `GET /api/v1/notices` is anonymous and feeds the box at the top right of the home page, so notices are public: no personal or internal information. It returns active notices, newest first, up to `Noticeboard:MaxItems` (default 10). Administrators add, edit and hide them under Admin → Notices (`NoticesController`); notices are hidden, not deleted.
 
 ### Training calendar
-The calendar beside the noticeboard marks training events from `GET /api/v1/events`, which is anonymous, so no personal details or meeting links. It returns active events dated today (server date) or later, up to `Calendar:MaxEvents` (default 100). Administrators add, edit and hide them under Admin → Events (`EventsController`).
+The calendar beside the noticeboard marks training events from `GET /api/v1/events`, which is anonymous, so no personal details or meeting links. It returns active events dated today or later, up to `Calendar:MaxEvents` (default 100). "Today" is the date in `Calendar:TimeZone` (for example `Asia/Kolkata`), or the server clock when empty. Administrators add, edit and hide them under Admin → Events (`EventsController`).
 
 ### Course access
 With `Training:OpenEnrollment` (default `true`), `LearningController` enrols the caller in every published course when they load courses. Enrolment rows are still what every other check uses, and removing one is not lasting in this mode.
