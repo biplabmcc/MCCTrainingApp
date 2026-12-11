@@ -7,6 +7,9 @@ export interface SessionItem {
   state: 'NotStarted' | 'InProgress' | 'Completed'; watchedSeconds: number
 }
 export interface CourseDetail { course: CourseSummary; sessions: SessionItem[]; assignmentId: number | null }
+export interface LatestSession {
+  sessionId: number; courseId: number; title: string; courseTitle: string; durationSeconds: number
+}
 export interface Question {
   questionId: number; questionText: string; questionType: 'SingleChoice' | 'MultipleChoice' | 'ShortText' | 'LongText'
   marks: number; isRequired: boolean; options: { optionId: number; optionText: string }[]
@@ -25,3 +28,7 @@ export interface AnswerView {
   marksAwarded: number | null; evaluatorComment: string | null
 }
 export interface SubmissionDetail { submission: SubmissionSummary; answers: AnswerView[] }
+export interface Notice { noticeId: number; title: string; message: string; createdAt: string }
+export interface TrainingEvent {
+  eventId: number; title: string; eventDate: string; startTime: string | null; details: string | null
+}

@@ -228,6 +228,28 @@ CREATE TABLE dbo.ContactMessages
     CreatedAt DATETIME2(3)   NOT NULL CONSTRAINT DF_ContactMessages_At DEFAULT SYSUTCDATETIME()
 );
 
+-- Noticeboard on the home page. Notices are hidden (IsActive = 0), not deleted.
+CREATE TABLE dbo.Notices
+(
+    NoticeId  INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Notices PRIMARY KEY,
+    Title     NVARCHAR(200)  NOT NULL,
+    Message   NVARCHAR(2000) NOT NULL,
+    IsActive  BIT            NOT NULL CONSTRAINT DF_Notices_IsActive DEFAULT 1,
+    CreatedAt DATETIME2(3)   NOT NULL CONSTRAINT DF_Notices_At DEFAULT SYSUTCDATETIME()
+);
+
+-- Training events marked on the home page calendar. Events are hidden (IsActive = 0), not deleted.
+CREATE TABLE dbo.TrainingEvents
+(
+    EventId   INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_TrainingEvents PRIMARY KEY,
+    Title     NVARCHAR(200)  NOT NULL,
+    EventDate DATE           NOT NULL,
+    StartTime TIME(0)        NULL,
+    Details   NVARCHAR(1000) NULL,
+    IsActive  BIT            NOT NULL CONSTRAINT DF_TrainingEvents_IsActive DEFAULT 1,
+    CreatedAt DATETIME2(3)   NOT NULL CONSTRAINT DF_TrainingEvents_At DEFAULT SYSUTCDATETIME()
+);
+
 /* ---------- Indexes ---------- */
 CREATE INDEX IX_UserTokens_User        ON dbo.UserTokens(UserId, TokenType);
 CREATE INDEX IX_Sessions_Course        ON dbo.Sessions(CourseId, SortOrder);
@@ -238,6 +260,7 @@ CREATE INDEX IX_QuestionOptions_Question ON dbo.QuestionOptions(QuestionId, Sort
 CREATE INDEX IX_Submissions_User       ON dbo.Submissions(UserId);
 CREATE INDEX IX_Submissions_Status     ON dbo.Submissions(Status, SubmittedAt);
 CREATE UNIQUE INDEX UX_Submissions_OneDraft ON dbo.Submissions(AssignmentId, UserId) WHERE Status = 'Draft';
+CREATE INDEX IX_TrainingEvents_Date    ON dbo.TrainingEvents(EventDate);
 CREATE INDEX IX_AuditLogs_Entity       ON dbo.AuditLogs(EntityName, EntityId, CreatedAt);
 
 INSERT dbo.Roles (RoleId, Name) VALUES (1, N'Administrator'), (2, N'Evaluator'), (3, N'Learner');

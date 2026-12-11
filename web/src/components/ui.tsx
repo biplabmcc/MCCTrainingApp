@@ -65,4 +65,6 @@ export function AuthCard({ title, children }: { title: string; children: ReactNo
 
 export const formValues = (form: HTMLFormElement) => Object.fromEntries(new FormData(form)) as Record<string, string>
 export const formatDate = (value?: string | null) => value ? new Date(value).toLocaleString() : '—'
+/** A date such as 2026-01-31, shown as that same day in every time zone. */
+export const formatEventDate = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString()
 export const formatDuration = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`

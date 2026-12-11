@@ -14,12 +14,26 @@ public record RegisterRequest([Required, StringLength(150)] string FullName, [Re
 public record ContactRequest([Required, StringLength(150)] string FullName, [Required, EmailAddress, StringLength(256)] string Email,
     [Required, StringLength(200)] string Subject, [Required, StringLength(4000)] string Message);
 
+// Noticeboard
+public record NoticeInput([Required, StringLength(200)] string Title, [Required, StringLength(2000)] string Message, bool IsActive);
+public record NoticeItem(int NoticeId, string Title, string Message, DateTime CreatedAt);
+
+// Calendar
+public record EventInput([Required, StringLength(200)] string Title, [Required] DateOnly? EventDate, TimeOnly? StartTime,
+    [StringLength(1000)] string? Details, bool IsActive);
+public record EventItem(int EventId, string Title, DateOnly EventDate, TimeOnly? StartTime, string? Details);
+
 // Learner
 public record CourseSummary(int CourseId, string Title, string? Description, int TotalSessions, int CompletedSessions,
     int MinSessionsRequired, bool IsAssignmentUnlocked, string AssignmentStatus, bool Started);
 public record SessionItem(int SessionId, string Title, string? Description, int DurationSeconds, int SortOrder,
     string State, int WatchedSeconds, int LastPositionSeconds);
 public record CourseDetail(CourseSummary Course, IReadOnlyList<SessionItem> Sessions, int? AssignmentId);
+public record LatestSession(int SessionId, int CourseId, string Title, string CourseTitle, int DurationSeconds);
+
+// Reports
+public record AttendanceRow(int UserId, string FullName, string Email, int? CourseId, string Subject,
+    int SessionsAttended, int SessionsCompleted, int TotalSessions, DateTime? LastWatchedAt);
 public record PlaybackTokenResponse(string StreamUrl, DateTime ExpiresAt, int LastPositionSeconds, int[][] WatchedRanges);
 public record ProgressRequest([Required, MaxLength(500)] int[][] Ranges, [Range(0, int.MaxValue)] int LastPositionSeconds);
 public record ProgressResponse(int[][] WatchedRanges, int WatchedSeconds, int LastPositionSeconds, bool Completed);

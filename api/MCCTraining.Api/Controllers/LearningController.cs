@@ -51,6 +51,23 @@ public class LearningController(AppDbContext db, CourseProgressService progress,
             x.p?.WatchedSeconds ?? 0, x.p?.LastPositionSeconds ?? 0)).ToList(), assignmentId);
     }
 
+    /// <summary>The most recently added recordings the caller can watch. Ids are assigned in the order added.</summary>
+    [HttpGet("sessions/latest")]
+    public async Task<IReadOnlyList<LatestSession>> LatestSessions(CancellationToken cancel)
+    {
+        await EnrolInPublishedCoursesAsync();
+        var userId = User.UserId();
+        var count = Math.Clamp(config.GetValue("Training:LatestSessionsCount", 4), 0, 24);
+        return await (
+            from s in db.Sessions
+            join c in db.Courses on s.CourseId equals c.CourseId
+            join e in db.Enrollments on c.CourseId equals e.CourseId
+            where s.IsActive && c.Status == PublishStatus.Published && e.UserId == userId
+            orderby s.SessionId descending
+            select new LatestSession(s.SessionId, c.CourseId, s.Title, c.Title, s.DurationSeconds))
+            .Take(count).ToListAsync(cancel);
+    }
+
     [HttpPost("sessions/{id:int}/playback-token")]
     public async Task<PlaybackTokenResponse> PlaybackToken(int id)
     {
