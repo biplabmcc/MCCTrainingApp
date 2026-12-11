@@ -23,6 +23,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+    public DbSet<Notice> Notices => Set<Notice>();
+    public DbSet<TrainingEvent> TrainingEvents => Set<TrainingEvent>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder b)
     {
@@ -33,6 +35,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<ContactMessage>().ToTable("ContactMessages").HasKey(x => x.MessageId);
+        b.Entity<Notice>().ToTable("Notices").HasKey(x => x.NoticeId);
+        b.Entity<TrainingEvent>().ToTable("TrainingEvents").HasKey(x => x.EventId);
         b.Entity<User>().ToTable("Users").HasKey(x => x.UserId);
         b.Entity<Role>(e => { e.ToTable("Roles").HasKey(x => x.RoleId); e.Property(x => x.RoleId).ValueGeneratedNever(); });
         b.Entity<UserRole>().ToTable("UserRoles").HasKey(x => new { x.UserId, x.RoleId });

@@ -20,6 +20,9 @@
   h1 { @apply text-2xl font-bold tracking-tight sm:text-3xl; }
   h2 { @apply text-xl font-bold tracking-tight; }
   button:not(:disabled), summary { cursor: pointer; }
+  /* A visible ring for keyboard users; white on the dark footer. */
+  :where(a, button, summary):focus-visible { outline: 2px solid var(--color-indigo-600); outline-offset: 2px; }
+  footer :focus-visible { outline-color: white; }
 }
 
 @layer components {

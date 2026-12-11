@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Internal staff training app: staff watch recorded sessions stored in Google Drive, complete at least two sessions of a course, then submit that course's single assignment. `PRD.md` holds the requirements (FR-xx IDs); `MCC_Training_App_PRD.docx` is a manual export of it and does not sync. Later user requests added public Home / About / Contact / Register pages and open enrolment, which the PRD does not describe.
+Internal staff training app: staff watch recorded sessions stored in Google Drive, complete at least two sessions of a course, then submit that course's single assignment. `PRD.md` holds the requirements (FR-xx IDs); `MCC_Training_App_PRD.docx` is a manual export of it and does not sync. Later user requests added public Home / About / Contact / Register pages, open enrolment and a home page noticeboard and training calendar, which the PRD does not describe.
 
 - `database/MCCTrainingDB.sql`: SQL Server schema (2019+)
 - `api/MCCTraining.Api`: ASP.NET Core Web API, .NET 10
@@ -32,11 +32,18 @@ sqlcmd -S localhost -E -I -b -i database\MCCTrainingDB.sql
 
 There is no test project, test runner or linter in the repository. Verify changes with `dotnet build`, `npm run build`, and by exercising the running app. For throwaway data, use a temporary LocalDB instance and not the local `MCCTrainingDB`.
 
-A running API locks its build output, so stop it before `dotnet build`.
+A running API locks its build output, so stop it before `dotnet build`, or build to another folder with `-o $env:TEMP\mcc-verify-api`.
 
 Local secrets (`ConnectionStrings:Default`, `Jwt:Key`, `Seed:*`) are in .NET user secrets. `appsettings.json` must stay free of passwords and keys.
 
 Without Google credentials, set `Video:LocalFolder` (Development only): a session with file ID `abc` plays `<folder>\abc.mp4`.
+
+## Git and GitHub
+
+- The GitHub repo (`biplabmcc/MCCTrainingApp`) is public. Check what a commit contains before pushing it.
+- It uses SHA-256 object hashes. A SHA-1 local repo cannot fetch from or push to it, so check with `git rev-parse --show-object-format`. If it says `sha1`, do GitHub work in a fresh clone.
+- In a SHA-256 clone the API needs `<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>` in `MCCTraining.Api.csproj`, or SourceLink fails the build.
+- Never commit `TrainingResources/` (large videos and PDFs), `dist/` or `publish/`.
 
 ## Working rules
 
@@ -57,7 +64,7 @@ When setting up skills, agents or hooks, or building an AI feature, read `docs/a
 ## Architecture
 
 ### The SQL script owns the schema
-There are no EF migrations. A schema change means editing `MCCTrainingDB.sql`, `Data/Entities.cs` and `Data/AppDbContext.cs` together, plus a manual `ALTER` for databases that already exist.
+There are no EF migrations. A schema change means editing `MCCTrainingDB.sql`, `Data/Entities.cs` and `Data/AppDbContext.cs` together, plus a manual `ALTER` for databases that already exist, saved as `database/alter-<yyyy-mm-dd>-<topic>.sql` and safe to run twice.
 
 Business rules are split between SQL and C#:
 - `usp_StartAttempt` enforces publication, enrolment, the unlock rule and the attempt limit.
@@ -83,6 +90,12 @@ Self-registered accounts are inactive until an administrator approves them.
 
 ### Training index
 The home page lists fixed topics from `web/src/lib/topics.ts`, each with PDF and Video. A course appears under a topic when its title starts with one of the topic's prefixes. PDFs are read from `{Resources:Folder}\<topic folder>\PDF`; the folder names are hard-coded in `ResourcesController` under the same slugs. My Training shows only started courses, marked Completed once the assignment is submitted.
+
+### Noticeboard
+`GET /api/v1/notices` is anonymous and feeds the box at the top right of the home page, so notices are public: no personal or internal information. It returns active notices, newest first, up to `Noticeboard:MaxItems` (default 10). Administrators add, edit and hide them under Admin → Notices (`NoticesController`); notices are hidden, not deleted.
+
+### Training calendar
+The calendar beside the noticeboard marks training events from `GET /api/v1/events`, which is anonymous, so no personal details or meeting links. It returns active events dated today or later, up to `Calendar:MaxEvents` (default 100). "Today" is the date in `Calendar:TimeZone` (for example `Asia/Kolkata`), or the server clock when empty. Administrators add, edit and hide them under Admin → Events (`EventsController`).
 
 ### Course access
 With `Training:OpenEnrollment` (default `true`), `LearningController` enrols the caller in every published course when they load courses. Enrolment rows are still what every other check uses, and removing one is not lasting in this mode.

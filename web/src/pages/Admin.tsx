@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, download } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import type { Notice } from '../lib/types'
+import { AdminEvents } from './AdminEvents'
 import { Alert, Badge, Field, Loading, formValues, formatDate, useAction, useApi } from '../components/ui'
 
 export interface UserRow { userId: number; fullName: string; email: string; isActive: boolean; roles: string[] }
@@ -10,7 +12,7 @@ export interface Course {
   minSessionsRequired: number; completionThresholdPercent: number
 }
 
-const tabs = { courses: 'Courses', users: 'Users', reports: 'Reports', messages: 'Messages' }
+const tabs = { courses: 'Courses', users: 'Users', reports: 'Reports', notices: 'Notices', events: 'Events', messages: 'Messages' }
 
 export function Admin() {
   const [params, setParams] = useSearchParams()
@@ -26,6 +28,8 @@ export function Admin() {
       {tab === 'courses' && <Courses />}
       {tab === 'users' && <Users />}
       {tab === 'reports' && <Reports />}
+      {tab === 'notices' && <Notices />}
+      {tab === 'events' && <AdminEvents />}
       {tab === 'messages' && <Messages />}
     </div>
   )
@@ -132,10 +136,13 @@ function Users() {
 }
 
 function Reports() {
-  const [type, setType] = useState<'progress' | 'submissions'>('progress')
+  const [type, setType] = useState<'progress' | 'submissions' | 'attendance'>('progress')
   const [courseId, setCourseId] = useState('')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
   const courses = useApi<Course[]>('/admin/courses')
-  const query = courseId ? `courseId=${courseId}` : ''
+  const query = new URLSearchParams(Object.entries({ courseId, from, to }).filter(([, value]) => value)).toString()
+  const dated = { progress: 'Enrolled', submissions: 'Submitted', attendance: 'Watched' }[type]
   const { data, error } = useApi<Record<string, unknown>[]>(`/admin/reports/${type}?${query}`)
   const action = useAction()
   const columns = data?.length ? Object.keys(data[0]).filter(k => !k.endsWith('Id')) : []
@@ -144,15 +151,22 @@ function Reports() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <label className="label">Report<select className="input" value={type} onChange={e => setType(e.target.value as typeof type)}>
-          <option value="progress">Progress</option><option value="submissions">Submissions and scores</option></select></label>
+          <option value="progress">Progress</option><option value="submissions">Submissions and scores</option>
+          <option value="attendance">Training attendance by user</option></select></label>
         <label className="label">Course<select className="input" value={courseId} onChange={e => setCourseId(e.target.value)}>
           <option value="">All courses</option>
           {courses.data?.map(c => <option key={c.courseId} value={c.courseId}>{c.title}</option>)}</select></label>
+        <Field label={`${dated} from`} type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} />
+        <Field label={`${dated} to`} type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} />
         <button className="btn" disabled={action.busy}
           onClick={() => void action.run(() => download(`/admin/reports/${type}?${query}&format=csv`, `${type}.csv`))}>Export CSV</button>
       </div>
+      {type === 'attendance' && (
+        <p className="text-sm text-slate-600">The dates filter on the day each course was last watched. Someone who watched
+          in these dates and again later is not counted for these dates.</p>
+      )}
       <Alert error={action.error} />
       {!data ? <Loading error={error} /> : data.length === 0 ? <p className="card">No records.</p> : (
         <div className="table-wrap">
@@ -163,6 +177,59 @@ function Reports() {
         </div>
       )}
     </div>
+  )
+}
+
+interface AdminNotice extends Notice { isActive: boolean }
+
+function Notices() {
+  const { data, error, reload } = useApi<AdminNotice[]>('/admin/notices')
+  if (!data) return <Loading error={error} />
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-slate-600">Notices appear on the home page, where anyone can read them without signing in.
+        Do not include personal or confidential information.</p>
+      <NoticeForm onSaved={reload} />
+      {!data.length && <p className="card">No notices yet.</p>}
+      {data.map(n => <NoticeForm key={n.noticeId} notice={n} onSaved={reload} />)}
+    </div>
+  )
+}
+
+/** Adds a notice, or edits one. Each form shows its own result beside its button. */
+function NoticeForm({ notice, onSaved }: { notice?: AdminNotice; onSaved: () => void }) {
+  const action = useAction()
+  return (
+    <form className="card space-y-3" onSubmit={action.submit(async form => {
+      const { title, message, isActive } = formValues(form)
+      await api(notice ? `/admin/notices/${notice.noticeId}` : '/admin/notices',
+        { method: notice ? 'PUT' : 'POST', body: { title, message, isActive: !notice || isActive === 'on' } })
+      if (!notice) form.reset()
+      onSaved()
+    }, notice ? 'Notice saved.' : 'Notice added.')}>
+      {notice && (
+        <p className="text-sm text-slate-500">Posted {formatDate(notice.createdAt)} · <Badge value={notice.isActive ? 'Published' : 'Hidden'} /></p>
+      )}
+      <NoticeFields notice={notice} />
+      {notice && (
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="isActive" defaultChecked={notice.isActive} />Show on the home page
+        </label>
+      )}
+      <button className="btn" disabled={action.busy}>{notice ? 'Save' : 'Add notice'}</button>
+      <Alert error={action.error} done={action.done} />
+    </form>
+  )
+}
+
+function NoticeFields({ notice }: { notice?: AdminNotice }) {
+  return (
+    <>
+      <Field label="Title" name="title" required maxLength={200} defaultValue={notice?.title} />
+      <label className="label">Message
+        <textarea className="input" name="message" rows={3} required maxLength={2000} defaultValue={notice?.message} />
+      </label>
+    </>
   )
 }
 

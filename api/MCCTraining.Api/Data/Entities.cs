@@ -177,6 +177,26 @@ public class ContactMessage
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 
+public class Notice
+{
+    public int NoticeId { get; set; }
+    public string Title { get; set; } = "";
+    public string Message { get; set; } = "";
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class TrainingEvent
+{
+    public int EventId { get; set; }
+    public string Title { get; set; } = "";
+    public DateOnly EventDate { get; set; }
+    public TimeOnly? StartTime { get; set; }
+    public string? Details { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
 public class AuditLog
 {
     public long AuditId { get; set; }

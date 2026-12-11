@@ -23,6 +23,8 @@ Remove the `Seed:*` secrets after the first administrator exists.
 
 With `Training:OpenEnrollment` set to `true` (default), staff are enrolled in every published course when they open My Training. Removing an enrolment has no lasting effect in this mode; set it to `false` to control access per person.
 
+`Training:LatestSessionsCount` (default 4, at most 24) sets how many recordings the home page lists under Latest trainings. Set it to 0 to hide the section.
+
 ## Google Drive
 
 1. In Google Cloud, enable the Drive API and create a service account with a JSON key.
