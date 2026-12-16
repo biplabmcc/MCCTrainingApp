@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Internal staff training app: staff watch recorded sessions stored in Google Drive, complete at least two sessions of a course, then submit that course's single assignment. `PRD.md` holds the requirements (FR-xx IDs); `MCC_Training_App_PRD.docx` is a manual export of it and does not sync. Later user requests added public Home / About / Contact / Register pages, open enrolment and a home page noticeboard and training calendar, which the PRD does not describe.
+Internal staff training app: staff watch recorded sessions stored in Google Drive, complete at least two sessions of a course, then submit that course's single assignment, if an administrator has allocated it to them. `PRD.md` holds the requirements (FR-xx IDs); `MCC_Training_App_PRD.docx` is a manual export of it and does not sync. Later user requests added public Home / About / Contact / Register pages, open enrolment, a home page noticeboard and training calendar, assignment allocation and a My assignments page, which the PRD does not describe.
 
 - `database/MCCTrainingDB.sql`: SQL Server schema (2019+)
 - `api/MCCTraining.Api`: ASP.NET Core Web API, .NET 10
@@ -67,14 +67,17 @@ When setting up skills, agents or hooks, or building an AI feature, read `docs/a
 There are no EF migrations. A schema change means editing `MCCTrainingDB.sql`, `Data/Entities.cs` and `Data/AppDbContext.cs` together, plus a manual `ALTER` for databases that already exist, saved as `database/alter-<yyyy-mm-dd>-<topic>.sql` and safe to run twice.
 
 Business rules are split between SQL and C#:
-- `usp_StartAttempt` enforces publication, enrolment, the unlock rule and the attempt limit.
-- `usp_SubmitAssignment` validates required answers, snapshots question and option text, auto-scores choice questions and submits in one transaction.
+- `usp_StartAttempt` enforces publication, enrolment, allocation, the unlock rule and the attempt limit.
+- `usp_SubmitAssignment` re-checks allocation and the unlock rule, validates required answers, snapshots question and option text, auto-scores choice questions and submits in one transaction.
 - Triggers make submitted answers read-only while still allowing evaluation columns to change. Tables with triggers must be declared with `HasTrigger` in `AppDbContext`, or EF saves fail.
-- Custom errors 51001–51023 are mapped to HTTP statuses in `Services/Common.cs` (`ErrorHandler`). Add a mapping for any new number, otherwise it returns 500.
+- Custom errors 51001–51024 are mapped to HTTP statuses in `Services/Common.cs` (`ErrorHandler`). Add a mapping for any new number, otherwise it returns 500.
 
 The unlock rule also appears in `vCourseProgress` (used by the procedures) and in `CourseProgressService` (used by the API). Change both.
 
 Records referenced by submissions are deactivated or archived, never deleted.
+
+### Assignment allocation
+A learner can see, save and submit an assignment only with an active `AssignmentAllocations` row, and the two-session unlock rule still applies. Administrators allocate published assignments under Admin → Allocate assignments (`AllocationsController`), which lists active accounts with the Learner role (without open enrolment, only those enrolled in the course). Allocating also enrols the learner if needed. An allocation can be withdrawn until the learner submits; it is set inactive, never deleted, and any draft is kept but hidden. Circulation is in the app only, with no email. My assignments (`GET /api/v1/assignments`) shows allocated assignments, even for courses not yet started, plus started courses with none allocated.
 
 ### Video and attendance
 The browser never gets a Drive link. `playback-token` issues a time-limited, user- and session-bound token; `stream` proxies range requests from Drive through a service account (`IVideoSource` in `Services/Video.cs`). Drive's embedded player is not used because it exposes no playback events.
