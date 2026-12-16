@@ -31,7 +31,7 @@ export function CourseEditor() {
     <div className="space-y-6">
       <Link className="link text-sm" to="/admin">← Administration</Link>
       <h1>{c.title} <Badge value={c.status} /></h1>
-      <p className="text-sm text-slate-600">Add sessions, add the assignment and its questions, publish both, then enrol staff.</p>
+      <p className="text-sm text-slate-600">Add sessions, add the assignment and its questions, publish both, then allocate the assignment to learners under Administration → Allocate assignments.</p>
 
       <form className="card grid gap-3 sm:grid-cols-2" onSubmit={action.submit(async form => {
         await api(`/admin/courses/${courseId}`, { method: 'PUT', body: asNumbers(formValues(form), 'minSessionsRequired', 'completionThresholdPercent') })

@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<SessionProgress> SessionProgress => Set<SessionProgress>();
     public DbSet<Assignment> Assignments => Set<Assignment>();
+    public DbSet<AssignmentAllocation> AssignmentAllocations => Set<AssignmentAllocation>();
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<QuestionOption> QuestionOptions => Set<QuestionOption>();
     public DbSet<Submission> Submissions => Set<Submission>();
@@ -46,6 +47,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         b.Entity<Enrollment>().ToTable("Enrollments").HasKey(x => x.EnrollmentId);
         b.Entity<SessionProgress>().ToTable("SessionProgress").HasKey(x => new { x.UserId, x.SessionId });
         b.Entity<Assignment>(e => { e.ToTable("Assignments").HasKey(x => x.AssignmentId); e.Property(x => x.Status).IsUnicode(false); });
+        b.Entity<AssignmentAllocation>().ToTable("AssignmentAllocations").HasKey(x => x.AllocationId);
         b.Entity<Question>(e => { e.ToTable("Questions").HasKey(x => x.QuestionId); e.Property(x => x.QuestionType).IsUnicode(false); });
         b.Entity<QuestionOption>().ToTable("QuestionOptions").HasKey(x => x.OptionId);
         b.Entity<AuditLog>().ToTable("AuditLogs").HasKey(x => x.AuditId);

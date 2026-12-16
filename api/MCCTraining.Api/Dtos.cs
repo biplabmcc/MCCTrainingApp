@@ -46,6 +46,15 @@ public record QuestionView(int QuestionId, string QuestionText, string QuestionT
     IReadOnlyList<OptionView> Options, string? AnswerText, IReadOnlyList<int> SelectedOptionIds);
 public record AssignmentView(int AssignmentId, string Title, string? Instructions, int AttemptsUsed, int AttemptsAllowed,
     bool CanAnswer, int? DraftSubmissionId, IReadOnlyList<QuestionView> Questions);
+/// <summary>One started course on the learner's assignments page. Assignment fields are null until one is published.</summary>
+public record MyAssignment(int CourseId, string CourseTitle, int CompletedSessions, int MinSessionsRequired,
+    bool IsUnlocked, int? AssignmentId, string? Title, string Status, int AttemptsUsed, int AttemptsAllowed,
+    bool CanAnswer, int? LastSubmissionId);
+
+// Allocations
+public record AllocatableAssignment(int AssignmentId, string CourseTitle, string Title, int AllocatedCount);
+public record AllocationRow(int UserId, string FullName, string Email, bool IsAllocated, string? Status);
+public record AllocateRequest([Required, MinLength(1), MaxLength(1000)] List<int> UserIds);
 
 // Submissions
 public record SubmissionSummary(int SubmissionId, int UserId, string FullName, string CourseTitle, string AssignmentTitle,

@@ -110,6 +110,16 @@ public class Assignment
     public string Status { get; set; } = PublishStatus.Draft;
 }
 
+public class AssignmentAllocation
+{
+    public int AllocationId { get; set; }
+    public int AssignmentId { get; set; }
+    public int UserId { get; set; }
+    public bool IsActive { get; set; } = true;
+    public int? AllocatedBy { get; set; }
+    public DateTime AllocatedAt { get; set; } = DateTime.UtcNow;
+}
+
 public class Question
 {
     public int QuestionId { get; set; }

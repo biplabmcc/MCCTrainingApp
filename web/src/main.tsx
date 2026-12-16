@@ -9,6 +9,7 @@ import { CoursePage, Dashboard, Search } from './pages/Courses'
 import { Player } from './pages/Player'
 import { TopicPdfs, TopicVideos } from './pages/Training'
 import { Assignment } from './pages/Assignment'
+import { MyAssignments } from './pages/MyAssignments'
 import { Evaluate, MyResults, SubmissionPage } from './pages/Submissions'
 import { Admin } from './pages/Admin'
 import { CourseEditor } from './pages/CourseEditor'
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="courses/:courseId" element={<CoursePage />} />
               <Route path="courses/:courseId/sessions/:sessionId" element={<Player />} />
               <Route path="courses/:courseId/assignment" element={<Assignment />} />
+              <Route path="assignments" element={<MyAssignments />} />
               <Route path="submissions" element={<MyResults />} />
               <Route path="submissions/:id" element={<SubmissionPage />} />
             </Route>

@@ -46,7 +46,7 @@ export function Layout() {
   }, [])
 
   const links: [string, string][] = []
-  if (user) links.push(['/dashboard', 'My learning'], ['/submissions', 'My results'])
+  if (user) links.push(['/dashboard', 'My learning'], ['/assignments', 'My assignments'], ['/submissions', 'My results'])
   if (has('Evaluator', 'Administrator')) links.push(['/evaluate', 'Evaluate'])
   if (has('Administrator')) links.push(['/admin', 'Admin'])
   const info: [string, string][] = [['/about', 'About us'], ['/contact', 'Contact us']]

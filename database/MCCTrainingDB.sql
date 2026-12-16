@@ -207,6 +207,18 @@ CREATE TABLE dbo.SubmissionAnswerOptions
         REFERENCES dbo.QuestionOptions(OptionId, QuestionId)
 );
 
+-- Who an administrator has given each assignment to. Withdrawn (IsActive = 0), never deleted.
+CREATE TABLE dbo.AssignmentAllocations
+(
+    AllocationId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AssignmentAllocations PRIMARY KEY,
+    AssignmentId INT          NOT NULL CONSTRAINT FK_Allocations_Assignments REFERENCES dbo.Assignments(AssignmentId),
+    UserId       INT          NOT NULL CONSTRAINT FK_Allocations_Users REFERENCES dbo.Users(UserId),
+    IsActive     BIT          NOT NULL CONSTRAINT DF_Allocations_IsActive DEFAULT 1,
+    AllocatedBy  INT          NULL CONSTRAINT FK_Allocations_By REFERENCES dbo.Users(UserId),  -- NULL: added by a database update
+    AllocatedAt  DATETIME2(3) NOT NULL CONSTRAINT DF_Allocations_At DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT UQ_Allocations UNIQUE (AssignmentId, UserId)
+);
+
 CREATE TABLE dbo.AuditLogs
 (
     AuditId    BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_AuditLogs PRIMARY KEY,
@@ -260,6 +272,7 @@ CREATE INDEX IX_QuestionOptions_Question ON dbo.QuestionOptions(QuestionId, Sort
 CREATE INDEX IX_Submissions_User       ON dbo.Submissions(UserId);
 CREATE INDEX IX_Submissions_Status     ON dbo.Submissions(Status, SubmittedAt);
 CREATE UNIQUE INDEX UX_Submissions_OneDraft ON dbo.Submissions(AssignmentId, UserId) WHERE Status = 'Draft';
+CREATE INDEX IX_Allocations_User       ON dbo.AssignmentAllocations(UserId);
 CREATE INDEX IX_TrainingEvents_Date    ON dbo.TrainingEvents(EventDate);
 CREATE INDEX IX_AuditLogs_Entity       ON dbo.AuditLogs(EntityName, EntityId, CreatedAt);
 
@@ -371,6 +384,10 @@ BEGIN
     IF @CourseId IS NULL
         THROW 51010, 'Assignment is not available to this user.', 1;
 
+    IF NOT EXISTS (SELECT 1 FROM dbo.AssignmentAllocations
+                   WHERE AssignmentId = @AssignmentId AND UserId = @UserId AND IsActive = 1)
+        THROW 51024, 'This assignment has not been allocated to you. Please contact your administrator.', 1;
+
     IF NOT EXISTS (SELECT 1 FROM dbo.vCourseProgress
                    WHERE UserId = @UserId AND CourseId = @CourseId AND IsAssignmentUnlocked = 1)
         THROW 51011, 'Assignment is locked. Complete the required sessions first.', 1;
@@ -427,6 +444,11 @@ BEGIN
 
     IF @AssignmentId IS NULL
         THROW 51020, 'No draft found for this user.', 1;
+
+    -- Held until commit, so an allocation cannot be withdrawn while the attempt is being submitted.
+    IF NOT EXISTS (SELECT 1 FROM dbo.AssignmentAllocations WITH (HOLDLOCK)
+                   WHERE AssignmentId = @AssignmentId AND UserId = @UserId AND IsActive = 1)
+        THROW 51024, 'This assignment has not been allocated to you. Please contact your administrator.', 1;
 
     IF NOT EXISTS (SELECT 1
                    FROM dbo.Assignments a

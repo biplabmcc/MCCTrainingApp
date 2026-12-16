@@ -41,7 +41,7 @@ public class ErrorHandler(IProblemDetailsService problems, ILogger<ErrorHandler>
             {
                 // Error numbers raised by the procedures and triggers in the database script.
                 51010 => (404, sql.Message),
-                51011 or 51021 => (403, sql.Message),
+                51011 or 51021 or 51024 => (403, sql.Message),
                 51001 or 51002 or 51003 or 51012 or 51020 => (409, sql.Message),
                 51022 or 51023 => (422, sql.Message),
                 2601 or 2627 => (409, "A record with the same value already exists."),

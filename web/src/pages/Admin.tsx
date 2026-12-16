@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, download } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import type { Notice } from '../lib/types'
+import { AdminAllocations } from './AdminAllocations'
 import { AdminEvents } from './AdminEvents'
 import { Alert, Badge, Field, Loading, formValues, formatDate, useAction, useApi } from '../components/ui'
 
@@ -12,7 +13,7 @@ export interface Course {
   minSessionsRequired: number; completionThresholdPercent: number
 }
 
-const tabs = { courses: 'Courses', users: 'Users', reports: 'Reports', notices: 'Notices', events: 'Events', messages: 'Messages' }
+const tabs = { courses: 'Courses', allocations: 'Allocate assignments', users: 'Users', reports: 'Reports', notices: 'Notices', events: 'Events', messages: 'Messages' }
 
 export function Admin() {
   const [params, setParams] = useSearchParams()
@@ -26,6 +27,7 @@ export function Admin() {
         ))}
       </div>
       {tab === 'courses' && <Courses />}
+      {tab === 'allocations' && <AdminAllocations />}
       {tab === 'users' && <Users />}
       {tab === 'reports' && <Reports />}
       {tab === 'notices' && <Notices />}

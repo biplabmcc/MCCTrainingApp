@@ -110,7 +110,7 @@ export function CoursePage() {
             {course.started ? 'Continue learning' : 'Start course'}</Link>}
           <div className="space-y-2 border-t border-slate-300 pt-4">
             <h2 className="!text-base">Course assignment</h2>
-            {assignmentId === null ? <p className="text-sm">No assignment has been published yet.</p>
+            {assignmentId === null ? <p className="text-sm">No assignment has been allocated to you yet.</p>
               : course.isAssignmentUnlocked
                 ? <Link className="btn-light w-full" to={`/courses/${courseId}/assignment`}>Open assignment</Link>
                 : <p className="text-sm">🔒 Locked. Complete at least {course.minSessionsRequired} sessions to unlock it.</p>}

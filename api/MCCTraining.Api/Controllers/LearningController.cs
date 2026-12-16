@@ -42,7 +42,8 @@ public class LearningController(AppDbContext db, CourseProgressService progress,
             from p in found.DefaultIfEmpty()
             orderby s.SortOrder, s.SessionId
             select new { s, p }).ToListAsync();
-        var assignmentId = await db.Assignments.Where(a => a.CourseId == id && a.Status == PublishStatus.Published)
+        var assignmentId = await db.Assignments.Where(a => a.CourseId == id && a.Status == PublishStatus.Published &&
+                db.AssignmentAllocations.Any(x => x.AssignmentId == a.AssignmentId && x.UserId == userId && x.IsActive))
             .Select(a => (int?)a.AssignmentId).FirstOrDefaultAsync();
 
         return new CourseDetail(Summary(row, course, sessions.Any(x => x.p?.WatchedSeconds > 0)), sessions.Select(x => new SessionItem(x.s.SessionId, x.s.Title,

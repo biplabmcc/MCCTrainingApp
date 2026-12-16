@@ -9,6 +9,47 @@ namespace MCCTraining.Api.Controllers;
 [ApiController, Route("api/v1"), Authorize]
 public class AssignmentsController(AppDbContext db, SubmissionService submissions, CourseProgressService progress) : ControllerBase
 {
+    /// <summary>The caller's allocated assignments, plus started courses that have none allocated to them.</summary>
+    [HttpGet("assignments")]
+    public async Task<IEnumerable<MyAssignment>> Mine()
+    {
+        var userId = User.UserId();
+        var watched = (await (
+            from p in db.SessionProgress.Where(p => p.UserId == userId && p.WatchedSeconds > 0)
+            join s in db.Sessions on p.SessionId equals s.SessionId
+            select s.CourseId).Distinct().ToListAsync()).ToHashSet();
+        var courses = await db.Courses.Where(c => c.Status == PublishStatus.Published).ToDictionaryAsync(c => c.CourseId);
+        var allocated = db.AssignmentAllocations.Where(x => x.UserId == userId && x.IsActive).Select(x => x.AssignmentId);
+        var assignments = (await db.Assignments
+            .Where(a => a.Status == PublishStatus.Published && allocated.Contains(a.AssignmentId))
+            .OrderBy(a => a.AssignmentId).ToListAsync()).ToLookup(a => a.CourseId);
+        var attempts = await db.Submissions.Where(s => s.UserId == userId).ToListAsync();
+        var extra = await db.Enrollments.Where(e => e.UserId == userId)
+            .ToDictionaryAsync(e => e.CourseId, e => e.ExtraAttempts);
+
+        // "Started" means the same here as on My learning. An allocation shows even before the course is started.
+        return (await progress.GetAsync(userId, null))
+            .Where(r => courses.ContainsKey(r.CourseId) &&
+                        (assignments[r.CourseId].Any() || watched.Contains(r.CourseId) || r.CompletedSessions > 0 ||
+                         r.AssignmentStatus != "NotStarted"))
+            .Select(r =>
+            {
+                var assignment = assignments[r.CourseId].FirstOrDefault();
+                var mine = attempts.Where(s => s.AssignmentId == assignment?.AssignmentId)
+                    .OrderByDescending(s => s.AttemptNo).ToList();
+                var allowed = assignment is null ? 0 : assignment.MaxAttempts + extra[r.CourseId];
+                var draft = mine.Any(s => s.Status == SubmissionStatus.Draft);
+                return new MyAssignment(r.CourseId, r.CourseTitle, r.CompletedSessions,
+                    courses[r.CourseId].MinSessionsRequired, r.AssignmentUnlocked,
+                    assignment?.AssignmentId, assignment?.Title,
+                    mine.FirstOrDefault()?.Status ?? "NotStarted",
+                    mine.Count(s => s.Status != SubmissionStatus.Draft), allowed,
+                    assignment is not null && r.AssignmentUnlocked && (draft || mine.Count < allowed),
+                    mine.FirstOrDefault(s => s.Status != SubmissionStatus.Draft)?.SubmissionId);
+            })
+            .ToList();
+    }
+
     [HttpGet("courses/{courseId:int}/assignment")]
     public async Task<AssignmentView> Get(int courseId)
     {
@@ -20,6 +61,9 @@ public class AssignmentsController(AppDbContext db, SubmissionService submission
                                       && c.Status == PublishStatus.Published
                                 select a).FirstOrDefaultAsync();
         if (row is null || assignment is null) throw ApiException.NotFound("Assignment");
+        if (!await db.AssignmentAllocations.AnyAsync(x =>
+                x.UserId == userId && x.AssignmentId == assignment.AssignmentId && x.IsActive))
+            throw new ApiException(403, "This assignment has not been allocated to you. Please contact your administrator.");
         if (!row.AssignmentUnlocked) throw new ApiException(403, "Assignment is locked. Complete the required sessions first.");
 
         var attempts = await db.Submissions.Where(s => s.UserId == userId && s.AssignmentId == assignment.AssignmentId).ToListAsync();

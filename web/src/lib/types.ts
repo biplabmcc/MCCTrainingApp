@@ -19,6 +19,11 @@ export interface AssignmentView {
   assignmentId: number; title: string; instructions?: string; attemptsUsed: number; attemptsAllowed: number
   canAnswer: boolean; questions: Question[]
 }
+export interface MyAssignment {
+  courseId: number; courseTitle: string; completedSessions: number; minSessionsRequired: number; isUnlocked: boolean
+  assignmentId: number | null; title: string | null; status: string; attemptsUsed: number; attemptsAllowed: number
+  canAnswer: boolean; lastSubmissionId: number | null
+}
 export interface SubmissionSummary {
   submissionId: number; fullName: string; courseTitle: string; assignmentTitle: string; attemptNo: number
   status: string; submittedAt: string; totalScore: number | null; passMarks: number | null
