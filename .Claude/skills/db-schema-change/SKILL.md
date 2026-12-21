@@ -19,9 +19,6 @@ There are **no EF migrations** (`dotnet ef` is blocked). The SQL script owns the
 - **Unlock rule** is in `vCourseProgress` (used by the procedures) and in `CourseProgressService` (`Services/Progress.cs`). Change both.
 - **Error numbers.** Custom errors are 51001-51023 (`THROW 51xxx, 'plain-English message', 1`). Pick the next free number, then add a mapping in `ErrorHandler` in `Services/Common.cs`, or it returns HTTP 500. Messages are what users see: what went wrong and how to fix it.
 - **No deletes.** Records referenced by submissions are deactivated (`IsActive`) or archived, never deleted. Snapshot question and option text in submissions; later edits never change history (FR-20, FR-21).
-- **Audit.** Changes to configuration, status or important data write an `AuditLogs` row.
-- **Values users or rules use** go in a settings/config table or `appsettings.json`, with a safe default in code.
-- No real personal data in seed data.
 
 ## ALTER script template
 Save as `database/alter-<yyyy-mm-dd>-<topic>.sql` (idempotent, one transaction):
