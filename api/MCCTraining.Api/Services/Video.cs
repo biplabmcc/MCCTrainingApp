@@ -1,9 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.RegularExpressions;
-using Google.Apis.Auth.OAuth2;
-using Google.Apis.Drive.v3;
-using Google.Apis.Services;
 
 namespace MCCTraining.Api.Services;
 
@@ -18,7 +15,7 @@ public interface IVideoSource
 public static partial class DriveFileIds
 {
     [GeneratedRegex(@"^[A-Za-z0-9_-]{1,128}$")] private static partial Regex Valid();
-    [GeneratedRegex(@"(?:/d/|[?&]id=)([A-Za-z0-9_-]+)")] private static partial Regex InLink();
+    [GeneratedRegex(@"(?:/d/|/folders/|[?&]id=)([A-Za-z0-9_-]+)")] private static partial Regex InLink();
 
     /// <summary>Accepts a bare file ID or a Drive share link.</summary>
     public static string Parse(string value)
@@ -29,26 +26,13 @@ public static partial class DriveFileIds
     }
 }
 
-public sealed class DriveVideoSource(IConfiguration config) : IVideoSource
+public sealed class DriveVideoSource(DriveClient drive) : IVideoSource
 {
-    private readonly Lazy<DriveService> _drive = new(() =>
-    {
-        var path = config["Video:ServiceAccountKeyFile"];
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-            throw new ApiException(503, "Google Drive access is not configured.");
-        var credential = CredentialFactory.FromFile<ServiceAccountCredential>(path).ToGoogleCredential()
-            .CreateScoped(DriveService.Scope.DriveReadonly);
-        return new DriveService(new BaseClientService.Initializer
-        {
-            HttpClientInitializer = credential, ApplicationName = "MCC Training"
-        });
-    });
-
     public async Task<string?> ValidateAsync(string fileId, CancellationToken ct)
     {
         try
         {
-            var request = _drive.Value.Files.Get(fileId);
+            var request = drive.Service.Files.Get(fileId);
             request.Fields = "id,mimeType,trashed";
             request.SupportsAllDrives = true;
             var file = await request.ExecuteAsync(ct);
@@ -68,7 +52,7 @@ public sealed class DriveVideoSource(IConfiguration config) : IVideoSource
             $"https://www.googleapis.com/drive/v3/files/{fileId}?alt=media&supportsAllDrives=true");
         if (RangeHeaderValue.TryParse(context.Request.Headers.Range.ToString(), out var range)) request.Headers.Range = range;
 
-        using var upstream = await _drive.Value.HttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var upstream = await drive.Service.HttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
         if (upstream.StatusCode is not (HttpStatusCode.OK or HttpStatusCode.PartialContent or HttpStatusCode.RequestedRangeNotSatisfiable))
             throw new ApiException(502, "The recording could not be read from Google Drive.");
 
