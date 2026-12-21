@@ -31,6 +31,9 @@ services.AddScoped<AuditService>();
 services.AddScoped<SubmissionService>();
 services.AddScoped<CourseProgressService>();
 
+services.AddSingleton<DriveClient>();
+services.AddSingleton<DriveDocuments>();
+
 var localVideos = config["Video:LocalFolder"];
 if (builder.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(localVideos))
     services.AddSingleton<IVideoSource>(new LocalVideoSource(localVideos));

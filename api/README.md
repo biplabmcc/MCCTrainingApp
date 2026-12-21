@@ -33,6 +33,17 @@ With `Training:OpenEnrollment` set to `true` (default), staff are enrolled in ev
 
 To work without Google, set `Video:LocalFolder` (Development only). A session with file ID `abc` then plays `<folder>\abc.mp4`.
 
+### PDF documents
+
+PDFs use the same key file as the recordings. Share each folder you use with the service account (Viewer). There are two ways to point the app at them:
+
+- One folder per topic, anywhere in Drive: set `Resources:DriveFolders:<topic>` to its ID or link. Topics: `dotnet`, `oracle`, `frontend`, `backend`, `salesforce`, `vibecoding`, `agenticai`, `softskills`.
+- One main folder: set `Resources:DriveFolderId` to it, and make these folders inside it:
+
+`.Net`, `Oracle`, `FrontEnd`, `Backend`, `SalesForce`, `VibeCoding`, `AgenticAI`, `SoftSkills`
+
+The PDFs can also sit in a subfolder named `PDF`. A topic's own folder wins over the main folder. Folder names are not case sensitive. Upload real PDF files: Google Docs and shortcuts are not listed. When neither setting covers a topic, its PDFs are read from `{Resources:Folder}\<topic folder>\PDF` on the server.
+
 ## Notes for the React client
 
 - Proxy `/api` through the Vite dev server so the app and API share one origin. The refresh cookie is `Secure` and `SameSite=Strict`.
