@@ -65,6 +65,15 @@ function Courses() {
 
 const roleNames = ['Learner', 'Evaluator', 'Administrator']
 
+// Header only, so no sample row can be imported by mistake. It must match the header the import accepts.
+function downloadImportTemplate() {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob(['FullName,Email\r\n'], { type: 'text/csv' }))
+  link.download = 'user-import-template.csv'
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+
 function Users() {
   const { user: me } = useAuth()
   const { data, error, reload } = useApi<UserRow[]>('/admin/users')
@@ -93,20 +102,23 @@ function Users() {
         <label className="label">Role<select className="input" name="role">{roleNames.map(r => <option key={r}>{r}</option>)}</select></label>
         <button className="btn" disabled={action.busy}>Add user</button>
       </form>
-      <label className="label">Bulk import (CSV with header FullName,Email)
-        <input className="input" type="file" accept=".csv" onChange={e => {
-          const input = e.currentTarget
-          const file = input.files?.[0]
-          if (!file) return
-          const body = new FormData()
-          body.append('file', file)
-          void action.run(async () => {
-            const result = await api<{ created: number; errors: string[] }>('/admin/users/import', { method: 'POST', body })
-            input.value = ''; reload()
-            if (result.errors.length) throw new Error(`Imported ${result.created}. ${result.errors.join(' ')}`)
-          }, 'Import complete.')
-        }} />
-      </label>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <label className="label flex-1">Bulk import (CSV with header FullName,Email)
+          <input className="input" type="file" accept=".csv" onChange={e => {
+            const input = e.currentTarget
+            const file = input.files?.[0]
+            if (!file) return
+            const body = new FormData()
+            body.append('file', file)
+            void action.run(async () => {
+              const result = await api<{ created: number; errors: string[] }>('/admin/users/import', { method: 'POST', body })
+              input.value = ''; reload()
+              if (result.errors.length) throw new Error(`Imported ${result.created}. ${result.errors.join(' ')}`)
+            }, 'Import complete.')
+          }} />
+        </label>
+        <button type="button" className="btn-light min-h-11" onClick={downloadImportTemplate}>Download Template</button>
+      </div>
       <Alert error={action.error} done={action.done} />
       <input className="input" aria-label="Search users" placeholder="Search name or email" value={search}
         onChange={e => setSearch(e.target.value)} />
