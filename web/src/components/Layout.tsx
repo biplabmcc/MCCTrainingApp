@@ -19,7 +19,7 @@ function SearchBox() {
   }
   return (
     <form role="search" onSubmit={search}
-      className="order-last flex w-full items-center rounded-full border border-ink bg-slate-50 focus-within:outline-2 focus-within:outline-indigo-600 md:order-none md:w-auto md:flex-1">
+      className="order-last flex w-full items-center rounded-full border border-ink bg-slate-50 focus-within:outline-2 focus-within:outline-indigo-600 md:order-none md:w-64 md:flex-none">
       <button className="py-2.5 pr-2 pl-4" aria-label="Search">
         <svg viewBox="0 0 24 24" className="size-5 fill-none stroke-slate-500 stroke-2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" />
@@ -57,9 +57,10 @@ export function Layout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:p-2">Skip to content</a>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-sm">
         {open && <div className="fixed inset-0" onClick={() => setOpen('')} />}
-        <nav className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <Link to="/" className="text-xl font-black tracking-tight whitespace-nowrap">
-            MCC<span className="text-indigo-600"> Training</span>
+        <nav className="relative flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
+          <Link to="/" className="flex items-center gap-3 whitespace-nowrap">
+            <img src="/logo.webp" alt="" width={1000} height={950} className="h-auto w-[70px] shrink-0 object-contain md:w-[125px]" />
+            <span className="text-xl font-black tracking-tight">MCC<span className="text-indigo-600"> Training</span></span>
           </Link>
           <div className="relative hidden lg:block">
             <button className="px-2 py-2 text-sm hover:text-indigo-700" aria-expanded={open === 'explore'} onClick={toggle('explore')}>
@@ -72,7 +73,7 @@ export function Layout() {
             )}
           </div>
           <SearchBox />
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 lg:ml-auto lg:flex">
             {info.map(([to, text]) => <NavLink key={to} to={to} className={navItem}>{text}</NavLink>)}
             {links.map(([to, text]) => <NavLink key={to} to={to} className={navItem}>{text}</NavLink>)}
             {!user && <>
