@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../lib/auth'
 import type { CourseDetail, CourseSummary, SessionItem } from '../lib/types'
 import { Badge, Loading, formatDuration, useApi } from '../components/ui'
 import { CourseCard, Progress, Thumbnail, cardGrid, isFinished, topicOf } from '../components/course'
@@ -82,6 +83,7 @@ export function Curriculum({ courseId, sessions, current }: { courseId: string; 
 
 export function CoursePage() {
   const { courseId } = useParams()
+  const { has } = useAuth()
   const { data, error } = useApi<CourseDetail>(`/courses/${courseId}`)
   if (!data) return <Loading error={error} />
   const { course, sessions, assignmentId } = data
@@ -93,8 +95,8 @@ export function CoursePage() {
       <div className="bleed -mt-6 bg-ink py-8 text-white sm:-mt-8 lg:col-span-2">
         <div className="space-y-3 lg:pr-96">
           <p className="text-sm font-bold text-indigo-300">
-            <Link className="hover:underline" to="/dashboard">My learning</Link>
-            {topic && <> › <Link className="hover:underline" to={`/training/${topic.slug}/video`}>{topic.name}</Link></>}
+            {!has('Administrator') && <><Link className="hover:underline" to="/dashboard">My learning</Link>{topic && ' › '}</>}
+            {topic && <><Link className="hover:underline" to={`/training/${topic.slug}/video`}>{topic.name}</Link></>}
           </p>
           <h1>{course.title}</h1>
           {course.description && <p className="text-lg">{course.description}</p>}

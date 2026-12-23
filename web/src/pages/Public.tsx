@@ -12,7 +12,8 @@ import { CourseCard, Thumbnail, cardGrid, isFinished, topicOf } from '../compone
 const heroButton = 'inline-flex min-h-12 items-center justify-center rounded px-6 py-3 font-bold focus-visible:outline-white'
 
 export function Home() {
-  const { user } = useAuth()
+  const { user, has } = useAuth()
+  const isAdmin = has('Administrator')
   return (
     <div className="space-y-12 sm:space-y-16">
       <section aria-labelledby="hero-title"
@@ -22,8 +23,8 @@ export function Home() {
             <h1 id="hero-title" className="text-3xl text-balance sm:text-5xl">Staff training, at your own pace</h1>
             <p className="mt-4 text-lg text-indigo-100">Recorded sessions and assignments for MCC employees.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to={user ? '/dashboard' : '/login'} className={`${heroButton} bg-white text-indigo-800 hover:bg-indigo-50`}>
-                {user ? 'Go to my learning' : 'Sign in to start'}
+              <Link to={isAdmin ? '/admin' : user ? '/dashboard' : '/login'} className={`${heroButton} bg-white text-indigo-800 hover:bg-indigo-50`}>
+                {isAdmin ? 'Go to admin' : user ? 'Go to my learning' : 'Sign in to start'}
               </Link>
               <a href="#topics" className={`${heroButton} border border-white hover:bg-white/10`}>Browse topics</a>
             </div>
@@ -34,7 +35,7 @@ export function Home() {
           </div>
         </div>
       </section>
-      {user ? <><ContinueLearning /><LatestTrainings /></> : <HowItWorks />}
+      {user ? <>{!isAdmin && <ContinueLearning />}<LatestTrainings /></> : <HowItWorks />}
       <section id="topics" aria-labelledby="topics-title" className="scroll-mt-32 space-y-6">
         <SectionHeading id="topics-title" title="All the skills you need in one place"
           intro="Index of all training sessions: documents and recordings by topic." />

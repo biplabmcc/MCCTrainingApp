@@ -88,6 +88,10 @@ function Users() {
     await api(`/admin/users/${u.userId}`, { method: 'PUT', body: { fullName, isActive, roles } })
     reload()
   })
+  // Administrator cannot be combined with another role; the server rejects it.
+  const toggleRole = (roles: string[], role: string, on: boolean) =>
+    !on ? roles.filter(x => x !== role)
+      : role === 'Administrator' ? [role] : [...roles.filter(x => x !== 'Administrator'), role]
   const shown = data.filter(u => `${u.fullName} ${u.email}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => Number(a.isActive) - Number(b.isActive)) // accounts awaiting approval first
 
@@ -133,7 +137,7 @@ function Users() {
               <td className="whitespace-nowrap">{roleNames.map(r => (
                 <label key={r} className="mr-3 inline-flex items-center gap-1 text-xs">
                   <input type="checkbox" checked={u.roles.includes(r)} disabled={action.busy || u.userId === me?.userId}
-                    onChange={e => void update(u, { roles: e.target.checked ? [...u.roles, r] : u.roles.filter(x => x !== r) })} />{r}
+                    onChange={e => void update(u, { roles: toggleRole(u.roles, r, e.target.checked) })} />{r}
                 </label>
               ))}</td>
               <td><Badge value={u.isActive ? 'Active' : 'Pending / inactive'} /></td>

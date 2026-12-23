@@ -46,7 +46,8 @@ export function Layout() {
   }, [])
 
   const links: [string, string][] = []
-  if (user) links.push(['/dashboard', 'My learning'], ['/assignments', 'My assignments'], ['/submissions', 'My results'])
+  // Administrators manage training; they have no learner pages.
+  if (user && !has('Administrator')) links.push(['/dashboard', 'My learning'], ['/assignments', 'My assignments'], ['/submissions', 'My results'])
   if (has('Evaluator', 'Administrator')) links.push(['/evaluate', 'Evaluate'])
   if (has('Administrator')) links.push(['/admin', 'Admin'])
   const info: [string, string][] = [['/about', 'About us'], ['/contact', 'Contact us']]
@@ -123,11 +124,12 @@ export function Layout() {
   )
 }
 
-export function Protected({ roles }: { roles?: string[] }) {
+export function Protected({ roles, notFor }: { roles?: string[]; notFor?: string }) {
   const { user, ready, has } = useAuth()
   const location = useLocation()
   if (!ready) return <Loading />
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  if (notFor && has(notFor)) return <Navigate to="/admin" replace />
   if (roles && !has(...roles)) return <Navigate to="/dashboard" replace />
   return <Outlet />
 }

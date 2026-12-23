@@ -29,16 +29,18 @@ createRoot(document.getElementById('root')!).render(
             <Route path="forgot-password" element={<ForgotPassword />} />
             <Route path="reset-password" element={<ResetPassword />} />
             <Route element={<Protected />}>
-              <Route path="dashboard" element={<Dashboard />} />
               <Route path="search" element={<Search />} />
               <Route path="training/:slug/pdf" element={<TopicPdfs />} />
               <Route path="training/:slug/video" element={<TopicVideos />} />
               <Route path="courses/:courseId" element={<CoursePage />} />
               <Route path="courses/:courseId/sessions/:sessionId" element={<Player />} />
               <Route path="courses/:courseId/assignment" element={<Assignment />} />
+              <Route path="submissions/:id" element={<SubmissionPage />} />
+            </Route>
+            <Route element={<Protected notFor="Administrator" />}>
+              <Route path="dashboard" element={<Dashboard />} />
               <Route path="assignments" element={<MyAssignments />} />
               <Route path="submissions" element={<MyResults />} />
-              <Route path="submissions/:id" element={<SubmissionPage />} />
             </Route>
             <Route element={<Protected roles={['Evaluator', 'Administrator']} />}>
               <Route path="evaluate" element={<Evaluate />} />

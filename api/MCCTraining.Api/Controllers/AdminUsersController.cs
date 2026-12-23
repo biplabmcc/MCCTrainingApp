@@ -111,7 +111,13 @@ public class AdminUsersController(AppDbContext db, IPasswordHasher<User> hasher,
         return user;
     }
 
-    private static List<int> RoleIds(string[] roles) => roles.Select(r => RoleNames.Ids.TryGetValue(r, out var id)
-        ? id
-        : throw new ApiException(400, $"Unknown role '{r}'.")).Distinct().ToList();
+    private static List<int> RoleIds(string[] roles)
+    {
+        var ids = roles.Select(r => RoleNames.Ids.TryGetValue(r, out var id)
+            ? id
+            : throw new ApiException(400, $"Unknown role '{r}'.")).Distinct().ToList();
+        if (ids.Count > 1 && ids.Contains(RoleNames.Ids[RoleNames.Admin]))
+            throw new ApiException(400, "An administrator can only have the Administrator role. Untick the other roles.");
+        return ids;
+    }
 }

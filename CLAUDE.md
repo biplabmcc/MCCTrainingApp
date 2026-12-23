@@ -91,6 +91,8 @@ The cookie requires the SPA and API to share an origin: the Vite proxy in develo
 
 Self-registered accounts are inactive until an administrator approves them.
 
+Administrator cannot be combined with another role (`AdminUsersController`). Administrators have no My learning, My assignments or My results pages.
+
 ### Training index
 The home page lists fixed topics from `web/src/lib/topics.ts`, each with PDF and Video. A course appears under a topic when its title starts with one of the topic's prefixes. PDFs come, through the service account, from the topic's own Drive folder `Resources:DriveFolders:<slug>`, else its subfolder of `Resources:DriveFolderId`, else `{Resources:Folder}\<topic folder>\PDF`; the folder names are hard-coded in `ResourcesController` under the same slugs. My Training shows only started courses, marked Completed once the assignment is submitted.
 
